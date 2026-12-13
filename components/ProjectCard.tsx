@@ -45,7 +45,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
                 rel="noopener noreferrer"
                 className="px-6 py-3 bg-white text-black text-[10px] font-bold tracking-widest uppercase rounded-full transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 hover:bg-black hover:text-white"
               >
-                Website
+                {project.demoLabel ?? 'Website'}
               </a>
             )}
             {project.githubUrl && (
@@ -67,7 +67,13 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
         <div className="max-w-xl">
           <div className="flex items-center gap-4 mb-3">
             <span className="text-[10px] font-bold opacity-20">{project.id}</span>
-            <h3 className="text-2xl md:text-3xl font-bold tracking-tight">{project.title}</h3>
+            <h3 className="text-2xl md:text-3xl font-bold tracking-tight">
+              {project.demoUrl ? (
+                <a href={project.demoUrl} className="hover:underline underline-offset-4">
+                  {project.title}
+                </a>
+              ) : project.title}
+            </h3>
           </div>
           <p className="text-gray-500 text-sm md:text-base leading-relaxed mb-6">{project.description}</p>
           <div className="flex flex-wrap gap-2">
@@ -85,7 +91,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
             )}
             {project.demoUrl && (
               <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="px-4 py-2 border border-neutral-300 text-[10px] font-bold tracking-widest uppercase rounded-full">
-                Website
+                {project.demoLabel ?? 'Website'}
               </a>
             )}
             {project.githubUrl && (
