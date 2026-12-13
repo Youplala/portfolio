@@ -1505,3 +1505,10 @@ footer {
     padding: 6px;
   }
 }
+/* Once zoomed past the room, soften the canvas edges instead of showing a hard frame. */
+.stage.zoomed .apartment3d {
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
