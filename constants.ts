@@ -26,10 +26,21 @@ export const PROJECTS: Project[] = [
     tags: ['React Native', 'Expo', 'TypeScript', 'Maps', 'Open Data'],
     imageUrl: '/paris-go_screenshot.png',
     year: '2026',
-    githubUrl: 'https://github.com/Youplala/reprise'
+    githubUrl: 'https://github.com/Youplala/parisgo'
   },
   {
     id: '03',
+    title: 'Parisdle',
+    description: 'A free daily geography game. Pinpoint where five photos of Paris were taken in 1970, then compare each location with its present-day view.',
+    tags: ['JavaScript', 'MapLibre', 'Cloudflare Workers', 'D1'],
+    imageUrl: '/parisdle-arcade.webp',
+    year: '2026',
+    demoUrl: 'https://parisdle.eliebrosset.com/',
+    demoLabel: 'Play Parisdle',
+    githubUrl: 'https://github.com/Youplala/parisgo/tree/main/apps/web'
+  },
+  {
+    id: '04',
     title: 'HomeARt',
     description: 'A native iOS app for previewing art at true scale on your own walls, customizing frames and composing gallery walls in augmented reality.',
     tags: ['SwiftUI', 'RealityKit', 'ARKit', 'LiDAR', 'iOS'],
@@ -37,7 +48,7 @@ export const PROJECTS: Project[] = [
     year: '2026'
   },
   {
-    id: '04',
+    id: '05',
     title: 'Kynto',
     description: 'Built the complete AI layer for a recruitment platform, including candidate matching, scoring, document retrieval and recruitment workflows.',
     tags: ['FastAPI', 'LangChain', 'Vertex AI', 'RAG', 'Cloud Run'],
@@ -46,7 +57,7 @@ export const PROJECTS: Project[] = [
     demoUrl: 'https://kyntoai.com'
   },
   {
-    id: '05',
+    id: '06',
     title: 'ChartGPT',
     description: '1st place in Plotly\'s Dash-GPT Challenge. Turns natural-language questions into interactive charts, with 25k+ downloads.',
     tags: ['Python', 'Dash', 'Plotly', 'LLMs', 'HuggingFace'],
