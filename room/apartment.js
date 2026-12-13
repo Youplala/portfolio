@@ -16,7 +16,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const screen = renderer.domElement;
   screen.className = 'apartment3d';
-  screen.setAttribute('aria-label', 'Paris apartment. Drag to orbit, scroll to zoom.');
+  screen.setAttribute('aria-label', 'Paris apartment. Drag to orbit, scroll or pinch to zoom, double-click to reset.');
   stage.prepend(screen);
   const sc = new T.Scene(),
     camera = new T.OrthographicCamera(-4, 4, 3, -3, 0.01, 85),
@@ -1047,6 +1047,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     goalEl = el,
     goalZoom = 1,
     drag = null,
+    pinch = null,
     closetOpen = 0,
     last = 0;
   const spots = {
@@ -1441,7 +1442,9 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
   shots.cv = [0.55, 1, 0.6, -0.81, 0.25, 2.52, 12.88];
   const controls = Object.entries(spots).map(([k, v]) => [stage.querySelector('[data-p="' + k + '"]'), v]);
   const proj = new V(),
-    center = new V(0, 1.18, 0);
+    center = new V(0, 1.18, 0),
+    pan = new V(),
+    goalPan = new V();
   let ratio = 1.5;
   function resize() {
     const w = stage.clientWidth,
@@ -1474,6 +1477,8 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     az += ease * (goal - az);
     el += ease * (goalEl - el);
     zoom += ease * (goalZoom - zoom);
+    pan.lerp(goalPan, ease);
+    stage.classList.toggle('zoomed', !focus && zoom > 1.04);
     shots.dog[0] = dog.position.x;
     shots.dog[1] = dog.position.y + 0.274;
     shots.dog[2] = dog.position.z;
@@ -1530,8 +1535,10 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     let t = clamp(age / length);
     return t * t * t * (10 + t * (-15 + 6 * t));
   }
+  // Width of the whole-room view, in world units.
+  const overview = () => max(9.56, ratio * 7.56);
   function track(p, age) {
-    const cfg = focus ? shots[focus].slice() : [0, 1.18, 0, az, el, max(9.56, ratio * 7.56) / zoom, 0];
+    const cfg = focus ? shots[focus].slice() : [pan.x, 1.18 + pan.y, pan.z, az, el, overview() / zoom, 0];
     if (focus) {
       cfg[5] *= max(0.912, ratio / 1.45);
       cfg[1] -= ((focus === 'pc' ? 0.069 : 0.054) * cfg[5]) / ratio;
@@ -1555,7 +1562,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
         Math.exp(
           mix(
             Math.log(tweenFrom[5]),
-            Math.log(focus ? shots[focus][5] * max(0.912, ratio / 1.45) : max(9.56, ratio * 7.56) / zoom),
+            Math.log(focus ? shots[focus][5] * max(0.912, ratio / 1.45) : overview() / zoom),
             p,
           ),
         ) + (through ? 4.7 * arc * arc : 0);
@@ -1762,17 +1769,73 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
       shirt.rotation.z = a * (0.065 * sin(t * 1.8) + reaction * 0.187);
     });
   }
+  // Manual zoom keeps the point under the cursor (or between two fingers) in place.
+  const zoomRange = [0.83, 3.2],
+    axisX = new V(),
+    axisY = new V();
+  function panBy(dx, dy, worldPerPixel) {
+    axisX.setFromMatrixColumn(camera.matrixWorld, 0);
+    axisY.setFromMatrixColumn(camera.matrixWorld, 1);
+    goalPan.addScaledVector(axisX, -dx * worldPerPixel).addScaledVector(axisY, dy * worldPerPixel);
+  }
+  function limitPan() {
+    // Panning is only allowed while zoomed in, and the room recentres as you zoom back out.
+    const room = 3.1 * clamp((goalZoom - 1) / 1.2);
+    goalPan.x = min(room, max(-room, goalPan.x));
+    goalPan.z = min(room, max(-room, goalPan.z));
+    goalPan.y = min(room * 0.45, max(-room * 0.45, goalPan.y));
+  }
+  function zoomAt(factor, x, y) {
+    if (focus) return;
+    const next = min(zoomRange[1], max(zoomRange[0], goalZoom * factor)),
+      area = screen.getBoundingClientRect(),
+      before = overview() / goalZoom / area.width,
+      after = overview() / next / area.width,
+      fromCenter = [x - area.x - area.width / 2, y - area.y - area.height / 2];
+    goalZoom = next;
+    panBy(-fromCenter[0], -fromCenter[1], before - after);
+    limitPan();
+  }
+  const touches = new Map();
+  function spread() {
+    const [a, b] = [...touches.values()];
+    return [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  }
   screen.addEventListener('pointerdown', (e) => {
-    drag = [e.clientX, e.clientY, goal, goalEl];
-    screen.setPointerCapture(e.pointerId);
+    touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (touches.size === 2) {
+      drag = null;
+      pinch = spread();
+    } else if (touches.size === 1 && !pinch) drag = [e.clientX, e.clientY, goal, goalEl];
+    try {
+      screen.setPointerCapture(e.pointerId);
+    } catch {}
   });
   screen.addEventListener('pointermove', (e) => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch && touches.size === 2) {
+      const now = spread();
+      if (pinch[0] > 0) zoomAt(now[0] / pinch[0], now[1], now[2]);
+      if (!focus) {
+        panBy(now[1] - pinch[1], now[2] - pinch[2], overview() / goalZoom / screen.clientWidth);
+        limitPan();
+      }
+      pinch = now;
+      return;
+    }
     if (!drag || focus) return;
     goal = min(1.48, max(0.065, drag[2] - (e.clientX - drag[0]) * 0.007));
     goalEl = min(1.05, max(0.185, drag[3] + (e.clientY - drag[1]) * 0.005));
   });
+  function release(e) {
+    touches.delete(e.pointerId);
+    // A pinch ends when the last finger lifts, so the lifting fingers never count as a tap.
+    if (pinch && !touches.size) pinch = null;
+  }
   screen.addEventListener('pointerup', (e) => {
-    if (!drag) return;
+    const pinching = !!pinch;
+    release(e);
+    if (!drag || pinching) return;
     if (focus === 'lunch' && Math.abs(e.clientX - drag[0]) > 35) {
       vote(Math.sign(e.clientX - drag[0]));
       return;
@@ -1810,19 +1873,38 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     }
     if (selectedKey) openProject(selectedKey);
   });
-  screen.onpointercancel = screen.onlostpointercapture = screen.onpointerup = () => (drag = null);
+  screen.onpointerup = () => (drag = null);
+  screen.onpointercancel = screen.onlostpointercapture = (e) => {
+    release(e);
+    drag = null;
+  };
   screen.addEventListener(
     'wheel',
     (e) => {
       e.preventDefault();
-      goalZoom = max(0.83, min(1.69, goalZoom * Math.exp(-0.001 * e.deltaY)));
+      // Trackpad pinches arrive as ctrl+wheel with small deltas.
+      const step = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;
+      zoomAt(Math.exp(-(e.ctrlKey ? 0.01 : 0.0015) * e.deltaY * step), e.clientX, e.clientY);
     },
     { passive: false },
   );
+  // Safari on macOS reports trackpad pinches as gesture events instead.
+  let gestureScale = 1;
+  screen.addEventListener('gesturestart', (e) => {
+    e.preventDefault();
+    gestureScale = 1;
+  });
+  screen.addEventListener('gesturechange', (e) => {
+    e.preventDefault();
+    if (touches.size) return;
+    zoomAt(e.scale / gestureScale, e.clientX, e.clientY);
+    gestureScale = e.scale;
+  });
   function reset() {
     goal = 0.765;
     goalZoom = 1;
     goalEl = 0.465;
+    goalPan.set(0, 0, 0);
   }
   screen.ondblclick = reset;
   return {
