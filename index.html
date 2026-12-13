@@ -5,17 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary Meta Tags -->
-    <title>Elie Brosset | AI Product Engineer</title>
-    <meta name="title" content="Elie Brosset | AI Product Engineer" />
+    <title>elie’s place, paris · Elie Brosset, AI product engineer</title>
+    <meta name="title" content="elie’s place, paris · Elie Brosset, AI product engineer" />
     <meta
       name="description"
-      content="AI Product Engineer building production ML systems, backend services and mobile AI products end-to-end. Python, TypeScript and Go."
+      content="Walk through Elie Brosset’s Paris apartment, live on Paris time. AI product engineer by day, side projects by night: dripin, Paris GO, Parisdle and more."
     />
     <meta name="author" content="Elie Brosset" />
     <meta
       name="keywords"
-      content="Elie Brosset, AI Product Engineer, Applied AI Engineer, Forward Deployed Engineer, Software Engineer, Machine Learning, LLM, Python, TypeScript, Go, React Native, Paris"
+      content="Elie Brosset, AI Product Engineer, Software Engineer, Paris, portfolio, interactive 3D portfolio, dripin, Paris GO, Parisdle, Machine Learning, LLM, Python, TypeScript, React Native"
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://eliebrosset.com/" />
     <link
       rel="alternate"
@@ -26,34 +27,65 @@
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Elie Brosset" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://eliebrosset.com/" />
-    <meta property="og:title" content="Elie Brosset | AI Product Engineer" />
+    <meta property="og:title" content="Elie Brosset · live from Paris" />
     <meta
       property="og:description"
-      content="Building production ML systems, backend services and mobile AI products end-to-end."
+      content="Step into my Paris apartment, synced live to Paris time. Every object in the room is a project."
     />
-    <meta property="og:image" content="https://eliebrosset.com/og-image.png" />
+    <meta property="og:image" content="https://eliebrosset.com/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Elie Brosset’s illustrated Paris apartment with a red LIVE badge" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://eliebrosset.com/" />
-    <meta property="twitter:title" content="Elie Brosset | AI Product Engineer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://eliebrosset.com/" />
+    <meta name="twitter:title" content="Elie Brosset · live from Paris" />
     <meta
-      property="twitter:description"
-      content="Building production ML systems, backend services and mobile AI products end-to-end."
+      name="twitter:description"
+      content="Step into my Paris apartment, synced live to Paris time. Every object in the room is a project."
     />
-    <meta property="twitter:image" content="https://eliebrosset.com/og-image.png" />
+    <meta name="twitter:image" content="https://eliebrosset.com/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Elie Brosset’s illustrated Paris apartment with a red LIVE badge" />
     <meta name="twitter:creator" content="@eliebrosset" />
 
     <!-- Theme Color -->
     <meta name="theme-color" content="#090e25" />
+    <meta name="color-scheme" content="dark" />
 
     <!-- Manifest -->
     <link rel="manifest" href="/manifest.json" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://eliebrosset.com/",
+        "name": "Elie Brosset · live from Paris",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Elie Brosset",
+          "jobTitle": "AI Product Engineer",
+          "url": "https://eliebrosset.com/",
+          "image": "https://eliebrosset.com/og-image.jpg",
+          "address": { "@type": "PostalAddress", "addressLocality": "Paris", "addressCountry": "FR" },
+          "sameAs": [
+            "https://github.com/Youplala",
+            "https://www.linkedin.com/in/eliebrosset",
+            "https://x.com/eliebrosset"
+          ]
+        }
+      }
+    </script>
 
     <link rel="stylesheet" href="/room/styles.css" />
     <link rel="preload" href="/room/paris.webp" as="image" />
@@ -68,9 +100,13 @@
     >
     <main>
       <header>
-        <button class="brand" aria-expanded="false" aria-controls="bio">
-          elie brosset <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg></button
-        ><button hidden id="back" class="glass">← back to room</button>
+        <div class="byline">
+          <button class="brand" aria-expanded="false" aria-controls="bio">
+            elie brosset <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
+          </button>
+          <button id="onair" class="live" title="the room follows paris time, live"><i></i>live</button>
+        </div>
+        <button hidden id="back" class="glass">← back to room</button>
         <div class="mode">
           <button id="cv" class="glass" data-p="cv">cv</button>
           <nav id="reel" class="glass" hidden>

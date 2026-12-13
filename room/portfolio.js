@@ -1,10 +1,12 @@
 import { catalog } from './catalog.js';
 import { openResume } from './resume.js';
+import { sunRow } from './sun.js';
 const viewURL = './room/paris.webp';
 
 const q = (s) => document.querySelector(s),
   slider = q('input'),
   now = q('#now'),
+  onair = q('#onair'),
   dlg = q('dialog'),
   content = q('.content');
 const fmt = new Intl.DateTimeFormat('fr-FR', {
@@ -15,15 +17,26 @@ const fmt = new Intl.DateTimeFormat('fr-FR', {
 });
 let live = true,
   renderParisClock;
+// The tab doubles as a Paris clock for visitors. Crawlers keep the static title from the HTML.
+const tabClock = !/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent);
 const pad = (n) => String(n).padStart(2, '0');
 function update() {
   if (live) {
     let [h, m] = fmt.format(new Date()).split(':').map(Number);
     slider.value = h * 60 + m;
   }
-  const t = Math.floor(+slider.value);
-  q('.time output').textContent = pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+  const t = Math.floor(+slider.value),
+    clock = pad(Math.floor(t / 60)) + ':' + pad(t % 60);
+  q('.time output').textContent = clock;
   now.classList.toggle('live', live);
+  onair.classList.toggle('live', live);
+  onair.title = live ? 'the room follows paris time, live' : 'back to live';
+  onair.setAttribute('aria-label', live ? 'live: the room follows paris time' : 'back to live paris time');
+  if (tabClock) {
+    const [rise, set] = sunRow(),
+      sky = t >= rise && t < set ? '☀︎ ' : '☾ ';
+    document.title = live ? sky + clock + ' · elie’s place, paris' : 'elie’s place, paris';
+  }
   if (renderParisClock) renderParisClock(+slider.value);
 }
 update();
@@ -866,6 +879,9 @@ now.onclick = () => {
   live = true;
   update();
   minute = +slider.value;
+};
+onair.onclick = () => {
+  if (!live) now.click();
 };
 slider.oninput = () => {
   togglePlay(false);

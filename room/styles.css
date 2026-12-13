@@ -71,13 +71,53 @@ footer > * {
   gap: 12px;
   letter-spacing: -0.045em;
 }
-.brand:before {
-  content: '';
-  width: 10px;
-  height: 10px;
+.byline {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 14px);
+}
+/* A broadcast tally: red while the room runs on Paris time, grey once you scrub. */
+#onair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 7px;
+  border-radius: 5px;
+  background: #ffffff1c;
+  color: #ffffffa8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+#onair i {
+  width: 6px;
+  height: 6px;
   border-radius: 100%;
-  background: #ff632d;
-  box-shadow: 0 0 15px #fd571c;
+  background: currentColor;
+}
+#onair.live {
+  background: #e3262f;
+  color: #fff;
+  box-shadow: 0 0 18px #ff2e3a6b;
+  cursor: default;
+}
+#onair.live i {
+  animation: tally 1.6s ease-in-out infinite;
+}
+#onair:not(.live):hover {
+  background: #e3262f;
+  color: #fff;
+}
+@keyframes tally {
+  50% {
+    opacity: 0.25;
+  }
 }
 .glass,
 dialog {
@@ -395,7 +435,7 @@ button:active {
   pointer-events: none;
   opacity: 0;
 }
-.visiting .brand,
+.visiting .byline,
 .visiting footer,
 .visiting #view {
   display: none;
@@ -673,9 +713,10 @@ dialog:has(.resume) .close {
   .mode button {
     padding: 9px;
   }
-  .brand:before {
-    width: 7px;
-    height: 7px;
+  #onair {
+    padding: 3px 6px;
+    font-size: 10px;
+    gap: 5px;
   }
   .catalog .row {
     gap: 5px 8px;
@@ -1456,4 +1497,11 @@ footer {
 }
 .resume nav a:hover {
   text-decoration: underline;
+}
+@media (max-width: 359px) {
+  #onair {
+    font-size: 0;
+    gap: 0;
+    padding: 6px;
+  }
 }
