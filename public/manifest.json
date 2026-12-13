@@ -1,16 +1,14 @@
 {
-  "name": "Elie Brosset - Portfolio",
-  "short_name": "EB Portfolio",
-  "description": "Paris-based AI Product Engineer",
+  "name": "Elie Brosset · live from Paris",
+  "short_name": "Elie Brosset",
+  "description": "Walk through Elie Brosset’s Paris apartment, live on Paris time. Every object in the room is a project.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fbfbfb",
-  "theme_color": "#1a1a1a",
+  "background_color": "#080d23",
+  "theme_color": "#090e25",
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
