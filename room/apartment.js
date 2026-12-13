@@ -2,6 +2,8 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeBroadcast } from './broadcast.js';
 import { sunRow } from './sun.js';
+import { makeStereo } from './stereo.js';
+import { makeCinema } from './cinema.js';
 
 export function createHome(stage, openProject, { motion, main, webDesk, details, guestStory, viewURL }) {
   const PI = Math.PI,
@@ -16,7 +18,10 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const screen = renderer.domElement;
   screen.className = 'apartment3d';
-  screen.setAttribute('aria-label', 'Paris apartment. Drag to orbit, scroll or pinch to zoom, double-click to reset.');
+  screen.setAttribute(
+    'aria-label',
+    'Paris apartment. Drag to orbit, scroll or pinch to zoom, double-click to reset.',
+  );
   stage.prepend(screen);
   const sc = new T.Scene(),
     camera = new T.OrthographicCamera(-4, 4, 3, -3, 0.01, 85),
@@ -287,7 +292,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
   cyl(fixed, dark, -3, 1.295, -1.05, 0.068, 0.084, 0.09);
   cyl(fixed, lava, -3, 1.446, -1.05, 0.041, 0.225, 0.083);
   cyl(fixed, dark, -3, 1.573, -1.05, 0.044, 0.04);
-  box(fixed, '#716146', -3, 1.405, 1.46, 0.325, 0.29, 0.492, 0.022);
+  const stereo = makeStereo({ sc, stage, motion, group, geo, box, cyl, basic, texture, mist });
   print(fixed, -3.276, 2.31, 2.25, 0.63, 0.54, PI / 2, 2);
   print(fixed, -3.276, 1.62, 2.25, 0.59, 0.61, PI / 2, 0);
   print(fixed, -3.276, 2.36, 0.66, 0.48, 0.62, PI / 2, 1);
@@ -1058,6 +1063,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     dog: new V(),
     lunch: new V(-0.87, 0.55, 0.72),
     tv: new V(-2.951, 1.21, 0.217),
+    music: new V(-2.914, 1.401, 1.46),
   };
   let focus = '',
     old = '',
@@ -1070,6 +1076,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     drip: [2.797, 1.432, -1.92, 0.065, 0.123, 3.63, 0.02],
     pc: [1.35, 1.219, -2.231, 0.012, 0.02, 1.256, 13.71],
     tv: [-2.93, 1.159, 0.217, 1.512, 0.058, 2.02, 12.41],
+    music: [-2.813, 1.401, 1.46, 1.405, 0.55, 0.925, 13.41],
     paris: [-1.42, 1.378, -2.54, 0.07, 0.07, 4.6, 12.85],
     art: [-3.243, 1.626, 2.226, 1.43, 0.046, 1.78, 12.87],
     lunch: [-0.847, 0.558, 0.733, 1.345, 0.994, 1.88, 13.12],
@@ -1078,6 +1085,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
   let prevCam = null;
   function focusOn(p) {
     if (p === focus) return;
+    if (focus === 'music') stereo.close();
     old = focus;
     focus = p;
     stamp = performance.now();
@@ -1400,7 +1408,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     const p = dog.position;
     return (
       -0.18 -
-      0.32 * smooth((-p.z + 0.05) / 1.2) +
+      1.18 * smooth((-p.z - 0.15) / 1.05) +
       0.62 * smooth((p.z - 1.3) / 0.55) -
       0.19 * smooth((p.y - 0.2) * 4)
     );
@@ -1461,6 +1469,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     last = ms;
     const t = ms * 0.001;
     frameNow = t;
+    dogBody.rotation.set(0, 0, 0);
     torso.rotation.y = 0;
     const state = actor(minOfDay, t, dt);
     lights(solarMinute, t, state);
@@ -1484,8 +1493,9 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     shots.dog[2] = dog.position.z;
     shots.dog[3] = dogAngle();
     shots.dog[4] = 0.708 - 0.27 * smooth((dog.position.z - 1.6) / 0.4);
-    shots.dog[6] = 0.02;
+    shots.dog[6] = 13.23;
     const cfg = track(phase, age);
+    cinema.tick(cfg, state, focus);
     prevCam = cfg;
     const [cx, cy, cz, a, e, dist, clip] = cfg;
     center.set(cx, cy, cz);
@@ -1498,6 +1508,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     camera.lookAt(center);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+    stereo.frame(camera, dt, focus, focus === 'music' ? phase : old === 'music' ? 1 - phase : 0);
     spots.dog.copy(dog.position);
     spots.dog.y += 0.57;
     spots.dog.x -= 0.142;
@@ -1522,7 +1533,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
       guestStory.anchor(((1 + proj.x) * w) / 2, ((1 - proj.y) * h) / 2, w, h, w / dist);
     }
     projectSite(phase);
-    renderer.render(sc, camera);
+    cinema.draw(camera);
   }
   // Dolly via a wide two-shot when going directly between objects.
   function travel(age) {
@@ -1530,7 +1541,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
       focus && old
         ? 1.54
         : focus
-          ? { drip: 1.28, art: 1.12, paris: 1.24, pc: 1.32, tv: 1.14, lunch: 1.15 }[focus] || 0.94
+          ? { drip: 1.28, art: 1.12, paris: 1.24, pc: 1.32, tv: 1.14, lunch: 1.15, music: 1.27 }[focus] || 0.94
           : 0.93;
     let t = clamp(age / length);
     return t * t * t * (10 + t * (-15 + 6 * t));
@@ -1540,9 +1551,9 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
   function track(p, age) {
     const cfg = focus ? shots[focus].slice() : [pan.x, 1.18 + pan.y, pan.z, az, el, overview() / zoom, 0];
     if (focus) {
-      cfg[5] *= max(0.912, ratio / 1.45);
-      cfg[1] -= ((focus === 'pc' ? 0.069 : 0.054) * cfg[5]) / ratio;
-      if (focus !== 'pc' && !motion.matches) {
+      cfg[5] *= max(focus === 'music' ? 0.775 : 0.912, ratio / 1.45);
+      cfg[1] -= ((focus === 'pc' ? 0.069 : focus === 'music' ? 0.073 : 0.054) * cfg[5]) / ratio;
+      if (focus !== 'pc' && focus !== 'music' && !motion.matches) {
         cfg[3] += 0.017 * sin(age * 0.57);
         cfg[4] += 0.009 * sin(age * 0.71);
         cfg[5] *= 1 - 0.023 * smooth((age - 0.9) / 4);
@@ -1554,7 +1565,17 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
         a = focus || old;
       for (let i = 0; i < 6; i++) cfg[i] = mix(tweenFrom[i], cfg[i], p);
       const yaw =
-        { drip: -0.19, paris: 0.17, tv: -0.27, pc: 0.15, lunch: -0.38, art: 0.21, dog: 0.08, cv: -0.16 }[a] || 0;
+        {
+          drip: -0.19,
+          paris: 0.17,
+          tv: -0.27,
+          music: -0.32,
+          pc: 0.15,
+          lunch: -0.38,
+          art: 0.21,
+          dog: 0.08,
+          cv: -0.16,
+        }[a] || 0;
       cfg[3] += yaw * arc;
       cfg[4] += arc * (a === 'lunch' ? 0.21 : through ? 0.29 : 0.072);
       cfg[1] += arc * (a === 'pc' ? 0.09 : a === 'art' ? -0.09 : 0.124);
@@ -1562,7 +1583,9 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
         Math.exp(
           mix(
             Math.log(tweenFrom[5]),
-            Math.log(focus ? shots[focus][5] * max(0.912, ratio / 1.45) : overview() / zoom),
+            Math.log(
+              focus ? shots[focus][5] * max(focus === 'music' ? 0.775 : 0.912, ratio / 1.45) : overview() / zoom,
+            ),
             p,
           ),
         ) + (through ? 4.7 * arc * arc : 0);
@@ -1842,6 +1865,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     }
     if (Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) > 7) return;
     if (focus) {
+      if (focus === 'music') return;
       if (['drip', 'lunch', 'paris', 'tv', 'art', 'pc'].includes(focus))
         document.querySelector('#details .cta')?.click();
       else if (focus === 'cv' || focus === 'dog') guestStory.react();
@@ -1860,6 +1884,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
         drip: [0.51, 1.1],
         pc: [0.54, 0.49],
         tv: [0.68, 0.56],
+        music: [0.31, 0.235],
         lunch: [0.54, 0.4],
         dog: [0.41, 0.4],
         paris: [1.2, 0.74],
@@ -1906,8 +1931,65 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     goalEl = 0.465;
     goalPan.set(0, 0, 0);
   }
-  screen.ondblclick = reset;
+  screen.ondblclick = () => {
+    if (!focus) reset();
+  };
+  const cinema = makeCinema({
+    sc,
+    main,
+    stage,
+    renderer,
+    motion,
+    guestStory,
+    radio: stereo.radio,
+    group,
+    ball,
+    texture,
+    between,
+    pose,
+    guy,
+    torso,
+    head,
+    limbs,
+    brows,
+    pupils,
+    lids,
+    guyShadow,
+    snores,
+    blanket,
+    bowl,
+    dog,
+    dogBody,
+    face,
+    dogEars,
+    dogEyes,
+    tail,
+    feet,
+    dogShadow,
+    hearts,
+    hand: pawHand,
+    snack,
+    settle() {
+      trailIndex = 0;
+      onSofa = 0;
+      dogYaw = 0.48;
+      dozing = 1;
+    },
+    paper: documentGroup,
+    sheetMaterial,
+    folds,
+    monitor,
+    projectLight,
+    ceiling,
+    lavaLight,
+    blue,
+    task,
+    led,
+    shadeMat,
+  });
   return {
+    cinema,
+    stereo,
     frame,
     reset,
     resize,

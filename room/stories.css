@@ -1,0 +1,238 @@
+main[data-film] #details,
+main[data-film] .mode,
+main[data-film] #speech {
+  display: none !important;
+}
+main[data-film] .stage.real {
+  cursor: default;
+}
+main[data-film]::after {
+  background: linear-gradient(to bottom, #090d2045, transparent 20%, transparent 80%, #090d2088);
+}
+.skip-scene {
+  font-size: 14px;
+}
+.quip {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(275px, 75vw);
+  text-wrap: balance;
+  pointer-events: none;
+  color: #241d20;
+  font-weight: 550;
+  font-size: clamp(16px, 1.4vw, 21px);
+  letter-spacing: -0.03em;
+  line-height: 1.24;
+  transform-origin: 50% 100%;
+  padding: 13px 18px 14px;
+  border-radius: 24px;
+  background: linear-gradient(165deg, #fffefa, #ffefd7);
+  box-shadow:
+    inset 0 1px 3px #fff,
+    0 5px 20px #11112a42;
+}
+.quip::after {
+  content: '';
+  position: absolute;
+  left: var(--tip, 45%);
+  bottom: -12px;
+  width: 21px;
+  height: 15px;
+  background: #fff0d9;
+  clip-path: polygon(0 0, 100% 0, 17% 100%, 29% 56%);
+}
+.quip[data-style='bark'] {
+  font-size: clamp(19px, 2.2vw, 34px);
+  font-weight: 750;
+  border-radius: 60% 48% 56% 43%/57% 63% 46% 52%;
+  padding: 13px 23px 15px;
+  color: #402612;
+}
+.quip[data-style='loud'] {
+  background: #ffc474;
+  color: #392113;
+  font-weight: 840;
+  letter-spacing: -0.06em;
+  font-size: clamp(22px, 3vw, 49px);
+  padding: 11px 24px;
+  border-radius: 44px;
+}
+.quip[data-style='loud']::after {
+  background: #ffc474;
+}
+.quip[data-style='hush'] {
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: #47345c;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.quip[data-style='knock'] {
+  color: #ffd48c;
+  text-shadow: 0 3px 4px #160e1b;
+  text-transform: uppercase;
+  font-size: clamp(30px, 5.6vw, 82px);
+  font-style: italic;
+  font-weight: 950;
+  letter-spacing: -0.07em;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+.quip[data-style='knock']::after {
+  display: none;
+}
+@media (max-width: 620px) {
+  .quip {
+    padding: 10px 15px;
+    font-size: 15px;
+  }
+  .quip[data-style='bark'] {
+    padding: 10px 17px;
+  }
+  main[data-film] .stage.real {
+    transform: none;
+  }
+}
+dialog:has(.candidate) {
+  width: min(660px, 94vw);
+  background: #fffaf0;
+  color: #282125;
+  border: none;
+  box-shadow: 0 18px 80px #04032277;
+  animation: paper 0.62s cubic-bezier(0.15, 0.83, 0.3, 1) both;
+}
+dialog:has(.candidate) .close {
+  background: #27202a;
+  color: white;
+  width: 34px;
+  height: 34px;
+  right: 9px;
+  top: 9px;
+  font-size: 20px;
+}
+.candidate {
+  padding: clamp(20px, 4vw, 46px);
+  padding-top: 38px;
+  line-height: 1.47;
+  position: relative;
+  overflow: hidden;
+  font-size: clamp(14px, 1.35vw, 16px);
+}
+.dog-title,
+.candidate .position {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.candidate h2 {
+  font-size: clamp(31px, 5vw, 53px);
+  letter-spacing: -0.068em;
+  line-height: 0.96;
+  font-weight: 650;
+  margin: 10px 0;
+}
+.candidate h2 span,
+.candidate small,
+.candidate h3 {
+  color: #a44920;
+}
+.candidate h3 {
+  margin: 18px 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #dcbf9a;
+  font-size: 14px;
+  font-weight: 620;
+}
+.candidate small,
+.candidate time {
+  font:
+    clamp(10px, 1.2vw, 12px) ui-monospace,
+    monospace;
+}
+.candidate time {
+  color: #73614b;
+  text-align: right;
+}
+.candidate p {
+  margin: 4px 0 12px;
+  color: #51443a;
+}
+.idphoto {
+  flex: none;
+  width: 23%;
+  background: #ffc37f;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 3%;
+  box-shadow:
+    0 0 0 4px #fff,
+    0 3px 14px #9f592b3b;
+}
+.idphoto canvas {
+  width: 100%;
+  display: block;
+}
+.dog-skills {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.dog-skills code {
+  padding: 3px 7px;
+  background: #f3e7d4;
+  border-radius: 5px;
+  font-size: 0.81em;
+}
+.hire {
+  padding: 11px 17px;
+  background: #292330;
+  color: white;
+  border-radius: 30px;
+  font-weight: 530;
+  font-size: 14px;
+}
+.hire:disabled {
+  background: #315c41;
+}
+.pawstamp {
+  position: absolute;
+  right: 6%;
+  bottom: 21px;
+  width: clamp(73px, 12vw, 110px);
+  aspect-ratio: 1;
+  border: 3px double;
+  border-radius: 50%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  color: #a33e19;
+  font:
+    600 clamp(8px, 1vw, 12px) ui-monospace,
+    monospace;
+  opacity: 0;
+  transform: rotate(-18deg) scale(2.4);
+}
+.pawstamp svg {
+  width: 50%;
+  fill: currentColor;
+}
+.hired .pawstamp {
+  opacity: 0.82;
+  transform: rotate(-18deg);
+  transition:
+    transform 0.32s cubic-bezier(0.21, 1.8, 0.56, 1),
+    opacity 0.14s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hired .pawstamp,
+  dialog:has(.candidate) {
+    transition: none;
+    animation: none;
+  }
+}
