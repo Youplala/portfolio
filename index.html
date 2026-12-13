@@ -108,6 +108,10 @@
         </div>
         <button hidden id="back" class="glass">← back to room</button>
         <div class="mode">
+          <button id="now-playing" class="glass" hidden>
+            <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span></span>
+          </button>
           <button id="cv" class="glass" data-p="cv">cv</button>
           <nav id="reel" class="glass" hidden>
             <button aria-label="previous project">‹</button><span></span
@@ -155,6 +159,9 @@
           <span class="glass">on mange où ? ↗</span>
         </button>
         <button class="spot" style="--x: 33%; --y: 43%" data-p="tv"><span class="glass">rotyourtv ↗</span></button>
+        <button class="spot" style="--x: 24%; --y: 45%" data-p="music">
+          <span class="glass">marshall · play music</span>
+        </button>
         <button class="spot" style="--x: 60%; --y: 61%" data-p="cv"><span class="glass">say hi</span></button>
       </div>
       <footer>

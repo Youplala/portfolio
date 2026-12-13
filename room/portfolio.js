@@ -1,10 +1,11 @@
 import { catalog } from './catalog.js';
 import { openResume } from './resume.js';
 import { sunRow } from './sun.js';
+import { guestBook, dogResume } from './visitors.js';
 const viewURL = './room/paris.webp';
 
 const q = (s) => document.querySelector(s),
-  slider = q('input'),
+  slider = q('.time input'),
   now = q('#now'),
   onair = q('#onair'),
   dlg = q('dialog'),
@@ -52,6 +53,7 @@ const projects = {
   art: ['homeart', 'homeart_screenshot', ''],
   lunch: ['on mange où ?', '', 'https://github.com/Youplala/onmangeou'],
   tv: ['rotyourtv', '', 'https://github.com/Youplala/rotyourtv'],
+  music: ['marshall', '', ''],
   dog: ['elie & co.', '', ''],
   cv: ['elie brosset', '', 'https://rxresu.me/eliebrosset/ai-product-engineer-portfolio'],
 };
@@ -140,6 +142,18 @@ let current = '';
 
 // The visitor has a private copy of the scene. The public timeline is never changed.
 const guestStory = (() => {
+  const memory = guestBook();
+  let firstHello = true,
+    firstPet = true,
+    film = '',
+    lastLoud = false,
+    loudFor = 0;
+  const skip = document.createElement('button');
+  skip.className = 'glass skip-scene';
+  skip.textContent = 'skip ›';
+  skip.hidden = true;
+  skip.onclick = () => finish(film);
+  q('header').append(skip);
   const bubble = document.createElement('div');
   bubble.id = 'speech';
   bubble.setAttribute('aria-hidden', 'true');
@@ -176,7 +190,11 @@ const guestStory = (() => {
   let timer = 0,
     coffee = 0,
     treats = [],
-    dogPets = 0;
+    dogPets = 0,
+    pats = [],
+    coffees = [],
+    oddWoof = false,
+    pendingRun = false;
   const time = () => performance.now() / 1000;
   const seconds = () => time() - moods.since;
   const asleep = () => {
@@ -189,11 +207,63 @@ const guestStory = (() => {
     moods.since = time();
   }
   function stop() {
+    if (film) endScene();
+    pendingRun = false;
+    home?.cinema.clearLine();
     clearTimeout(timer);
     clearTimeout(coffee);
     set('idle');
   }
   const recent = (list, span) => list.filter((v) => time() - v < span);
+  function roll(name) {
+    if (film || dlg.open) return;
+    clearTimeout(timer);
+    clearTimeout(coffee);
+    pendingRun = false;
+    film = name;
+    main.dataset.film = name;
+    skip.hidden = false;
+    details.inert = true;
+    set('film');
+    home.cinema.start(name);
+  }
+  function endScene() {
+    if (film === 'neighbors') home.stereo.radio.setVolume(27);
+    film = '';
+    delete main.dataset.film;
+    skip.hidden = true;
+    details.inert = false;
+    home.cinema.stop();
+  }
+  function finish(name) {
+    if (!name || name !== film) return;
+    const portrait = name === 'application' ? home.cinema.portrait() : null;
+    endScene();
+    set('hello');
+    if (current === 'cv') {
+      if (name === 'application') {
+        moods.naps = 0;
+        night(false);
+        say('the dog applied for my job.');
+        dogResume(dlg, content, portrait);
+      } else if (name === 'heist') {
+        moods.annoyedUntil = 0;
+        moods.hasCV = true;
+        say('seriously?');
+        controls();
+        openPaper();
+      } else {
+        if (name === 'poke') moods.annoyedUntil = time() + 18;
+        moods.pokes = [];
+        controls();
+        say(name === 'poke' ? 'how does that feel?' : 'he shipped it. i need a nap.');
+      }
+    } else if (current === 'dog') {
+      say('battery at 1%. absolutely worth it.');
+      home.cinema.bark('zzZ', 0);
+    }
+    back.focus({ preventScroll: true });
+  }
   function say(words) {
     if (!(current === 'cv' || current === 'dog')) return;
     const el = details.querySelector('p');
@@ -240,8 +310,9 @@ const guestStory = (() => {
       action('psst…', tap, true);
       action('skip to morning', morning);
     } else if (annoyed()) {
-      action('peace offering ☕', offer, true);
-      action('ask again', request);
+      action('ask again', request, true);
+      action('poke', tap);
+      action('peace offering ☕', offer);
     } else {
       action(moods.hasCV ? 'see my cv' : 'ask for my cv', request, true);
       action('poke', tap);
@@ -258,6 +329,10 @@ const guestStory = (() => {
     if (tapped) {
       moods.naps++;
       set('snooze');
+      if (moods.naps >= 3) {
+        roll('application');
+        return;
+      }
     } else set('sleep');
     const lines = [
       'shhh. “one last commit” was three hours ago.',
@@ -284,12 +359,19 @@ const guestStory = (() => {
     }, 24200);
   }
   function request() {
-    if (current !== 'cv') return;
+    if (current !== 'cv' || film) return;
     if (asleep()) {
       night(true);
       return;
     }
+    moods.requests = recent(moods.requests, 13);
+    moods.requests.push(time());
     if (annoyed()) {
+      if (moods.requests.length >= 3) {
+        moods.requests = [];
+        roll('heist');
+        return;
+      }
       set('nope');
       say('still no. i do accept coffee, though.');
       return;
@@ -302,8 +384,6 @@ const guestStory = (() => {
       openPaper();
       return;
     }
-    moods.requests = recent(moods.requests, 13);
-    moods.requests.push(time());
     if (moods.kind === 'give' || moods.requests.length >= 3) {
       refuse();
       return;
@@ -328,42 +408,62 @@ const guestStory = (() => {
     );
   }
   function tap() {
-    if (current !== 'cv') return;
+    if (current !== 'cv' || film) return;
     if (asleep()) {
       night(true);
-      return;
-    }
-    if (annoyed()) {
-      set('nope');
-      say('i know you’re still there.');
       return;
     }
     if (moods.kind === 'coffee') return;
     moods.pokes = recent(moods.pokes, 14);
     moods.pokes.push(time());
-    if (moods.pokes.length >= 3 || moods.kind === 'give') {
+    const n = moods.pokes.length;
+    if (n === 8) {
+      memory.remember('pokes');
+      roll('poke');
+      return;
+    }
+    if (n === 3 || moods.kind === 'give') {
       refuse();
+      if (n === 3) say('i’m trying to work here.');
+      return;
+    }
+    if (annoyed()) {
+      set('nope');
+      say(n >= 7 ? '…' : n >= 5 ? 'okay. my turn.' : 'i know you’re still there.');
       return;
     }
     set('poke');
     say(moods.pokes.length === 1 ? 'oh. hey.' : 'i was one bracket away from shipping that.');
   }
   function offer() {
-    if (current !== 'cv' || moods.kind === 'coffee' || asleep()) return;
+    if (current !== 'cv' || moods.kind === 'coffee' || asleep() || film) return;
     clearTimeout(timer);
     clearTimeout(coffee);
     moods.annoyedUntil = 0;
     moods.pokes = [];
     moods.requests = [];
     moods.peace++;
+    coffees = recent(coffees, 55);
+    coffees.push(time());
     set('coffee');
-    say(moods.peace === 1 ? 'okay. now we’re talking.' : 'this is becoming a very productive evening.');
+    say(
+      coffees.length === 3
+        ? 'i can hear the pixels.'
+        : moods.peace === 1
+          ? 'okay. now we’re talking.'
+          : 'this is becoming a very productive evening.',
+    );
     const area = details.querySelector('.actions');
     area.replaceChildren();
     action('☕', () => {}).disabled = true;
     coffee = setTimeout(
       () => {
         if (current !== 'cv') return;
+        if (coffees.length >= 3) {
+          coffees = [];
+          roll('intern');
+          return;
+        }
         set('hello');
         say('thanks. what did you want to see?');
         controls();
@@ -400,47 +500,102 @@ const guestStory = (() => {
     }
     set('hello');
     controls();
+    const hello = firstHello && memory.greeting;
+    firstHello = false;
     if (ask) request();
+    else if (hello) say(hello);
     else say(routine(minute) > 1210 ? 'just one more commit. probably.' : 'i build software in paris. what’s up?');
   }
   function dog() {
     const actions = details.querySelector('.actions');
     actions.replaceChildren();
     details.querySelector('h2').textContent = 'employee of the month';
-    say(asleep() ? 'currently on the night shift.' : 'head of quality control. paid in treats.');
+    say(
+      firstPet && memory.fed
+        ? 'he’s been waiting for you.'
+        : asleep()
+          ? 'currently on the night shift.'
+          : 'head of quality control. paid in treats.',
+    );
+    firstPet = false;
+    home.cinema.bark(asleep() ? 'zzZ' : 'woof!', 0);
     action('pet the dog', pat, true);
     action('give a treat', feed);
   }
+  function zoomies(delay) {
+    treats = recent(treats, 45);
+    pats = recent(pats, 45);
+    if (treats.length < 3 || pats.length < 5) return;
+    pats = [];
+    treats = [];
+    pendingRun = true;
+    say('wait. where did all that energy go?');
+    timer = setTimeout(() => {
+      if (current === 'dog') roll('run');
+      pendingRun = false;
+    }, delay);
+  }
   function pat() {
-    if (current !== 'dog') return;
+    if (current !== 'dog' || film || pendingRun) return;
     dogPets++;
+    pats.push(time());
     home.action();
+    const count = recent(pats, 4.5).length;
+    const radio = home.stereo.radio;
+    if (!oddWoof && (Math.random() < 0.02 || dogPets >= 12) && !radio.state.sounding) {
+      oddWoof = true;
+      home.cinema.bark('nobody will believe you.', -1);
+      say('…');
+      zoomies(2600);
+      return;
+    }
+    if (!radio.woof())
+      home.cinema.bark(count >= 4 ? 'woooooof!' : count >= 2 ? 'woof woof!' : 'woof!', Math.min(3, count));
     const lines = [
       'the tail says yes.',
       'that’s the spot.',
       'your pull request has been approved.',
       'you’re both getting very little work done.',
     ];
-    say(lines[(dogPets - 1) % lines.length]);
+    say(radio.state.remix ? 'well, now he’s on the record.' : lines[(dogPets - 1) % lines.length]);
+    zoomies(740);
   }
   function feed() {
-    if (current !== 'dog') return;
-    treats = recent(treats, 28);
+    if (current !== 'dog' || film || pendingRun) return;
+    treats = recent(treats, 45);
     if (treats.length && time() - treats.at(-1) < 1.36) return;
     if (treats.length >= 3) {
       home.action();
+      home.cinema.bark('please?', 1);
       say('treat budget exceeded. unlimited ear scratches, though.');
       return;
     }
     treats.push(time());
+    memory.remember('fed');
     home.treat();
+    home.cinema.bark('nom nom nom', 1, 0.8);
     say(['crunch.', 'one for the road.', 'last one. pinky promise.'][treats.length - 1]);
+    zoomies(1330);
   }
   function react() {
     if (current === 'dog') pat();
     else if (current === 'cv') tap();
   }
   function sync() {
+    const audio = home.stereo.radio.state;
+    const loud = audio.sounding && audio.volume === 100;
+    if (!loud || current !== 'music') {
+      lastLoud = false;
+      loudFor = 0;
+    }
+    if (film || dlg.open) return;
+    if (loud && !lastLoud && current === 'music') {
+      if (!loudFor) loudFor = time();
+      if (time() - loudFor > 0.42) {
+        lastLoud = true;
+        roll(minute >= 1320 || minute < 420 ? 'neighbors' : 'party');
+      }
+    }
     if (current !== 'cv') return;
     const resting = moods.kind === 'sleep' || moods.kind === 'snooze';
     if (asleep() !== resting) {
@@ -453,7 +608,7 @@ const guestStory = (() => {
       controls();
     }
   }
-  return { moods, seconds, asleep, meet, request, stop, react, dog, sync, anchor };
+  return { moods, seconds, asleep, meet, request, stop, react, dog, sync, anchor, finish };
 })();
 
 // Each stop has a particular gesture. The film and the clock run independently.
@@ -570,6 +725,7 @@ window.addEventListener('keydown', (e) => {
     remote(Number(e.code.startsWith('Digit') ? e.code.slice(-1) : e.key));
     return;
   }
+  if (current === 'music') return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault();
     changeStop(e.key === 'ArrowRight' ? 1 : -1);
@@ -623,6 +779,7 @@ function visit(p, record = true, ask = false) {
     dlg.scrollTop = 0;
   }
   const act = () => home.action();
+  if (p === 'music') home.stereo.open(details, minute);
   if (p === 'dog') guestStory.dog();
   if (p === 'cv') guestStory.meet(ask);
   if (p === 'pc') {
@@ -802,6 +959,7 @@ function restoreRoom() {
   const last = current;
   current = '';
   home.focus('');
+  delete main.dataset.room;
   shrinkScreen();
   q('main').classList.remove('visiting');
   back.hidden = true;
