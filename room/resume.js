@@ -1,3 +1,5 @@
+import { track } from './clicks.js';
+
 // The link is the PDF served by the public Reactive Resume profile.
 export const pdf = 'https://rxresu.me/api/resumes/eliebrosset/ai-product-engineer-portfolio/pdf';
 export async function openResume(dialog, container, url) {
@@ -21,6 +23,7 @@ export async function openResume(dialog, container, url) {
   page.append(nav, body);
   container.replaceChildren(page);
   dialog.showModal();
+  track('CV ouvert');
   dialog.scrollTop = 0;
   try {
     const files = await (await fetch('./room/cv.json', { cache: 'no-cache' })).json();
