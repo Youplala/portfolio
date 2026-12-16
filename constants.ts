@@ -33,7 +33,7 @@ export const PROJECTS: Project[] = [
     title: 'Parisdle',
     description: 'A free daily geography game. Pinpoint where five photos of Paris were taken in 1970, then compare each location with its present-day view.',
     tags: ['JavaScript', 'MapLibre', 'Cloudflare Workers', 'D1'],
-    imageUrl: '/parisdle-arcade.webp',
+    imageUrl: '/parisdle-card.webp',
     year: '2026',
     demoUrl: 'https://parisdle.eliebrosset.com/',
     demoLabel: 'Play Parisdle',

@@ -592,23 +592,20 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     return map;
   }
   monitor.map = texture(512, 288, (g) => {
-    g.fillStyle = '#192e43';
+    g.fillStyle = '#0d2a3c';
     g.fillRect(0, 0, 512, 288);
-    g.fillStyle = '#ffaf63';
-    g.beginPath();
-    g.arc(252, 87, 36, 0, PI * 2);
-    g.fill();
-    g.fillStyle = '#192e43';
-    g.beginPath();
-    g.arc(252, 87, 14, 0, PI * 2);
-    g.fill();
-    g.fillStyle = '#fffcde';
+    g.fillStyle = '#fffefa';
     g.textAlign = 'center';
-    g.font = '600 64px Georgia';
-    g.fillText('parisdle', 256, 198);
     g.font = '20px system-ui';
-    g.fillText('paris · 1970', 256, 246);
+    g.fillText('paris · 1970', 256, 226);
+    const logo = new Image();
+    logo.onload = () => {
+      g.drawImage(logo, 56, 82, 400, 98.5);
+      desktop.needsUpdate = true;
+    };
+    logo.src = './room/parisdle.svg';
   });
+  const desktop = monitor.map;
   tvmat.map = texture(800, 440, () => {});
   const playTV = makeBroadcast(tvmat.map.image.getContext('2d'));
   let channel = 0,
