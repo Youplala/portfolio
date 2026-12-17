@@ -1,20 +1,38 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Elie’s place, Paris
 
-# Run and deploy your AI Studio app
+[Visit the apartment](https://eliebrosset.com/) · [Watch a day go by](https://eliebrosset.com/#tour) · [Read the text version](https://eliebrosset.com/llms.txt)
 
-This contains everything you need to run your app locally.
+I’m Elie Brosset. My portfolio is a small 3D apartment that runs on Paris time. Play Parisdle on the computer, take a postcard photo through the window, or put on a record and watch the sun set.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1W4oPFwI6497lpYZoHeCDM9ntOmaQj33A
+[![The apartment at midday, with a desk, a green sofa and a view over the rooftops of Paris](public/og-image.jpg)](https://eliebrosset.com/)
 
-## Run Locally
+Drag to rotate, scroll or pinch to zoom, and double-click to reset the view. Move the clock to explore another time of day. **Now** returns to live Paris time. If WebGL is unavailable, the site opens the project list.
 
-**Prerequisites:**  Node.js
+## Run locally
 
+Use Node.js 22 and [pnpm](https://pnpm.io/installation). The pnpm version is pinned in [package.json](package.json). No API keys are needed.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [localhost:3000](http://localhost:3000). To preview the production build, run `pnpm build` followed by `pnpm preview`.
+
+## How it works
+
+The site uses plain JavaScript, Three.js and Vite.
+
+| What to change | Where to look |
+| --- | --- |
+| Page markup, metadata and styles | [index.html](index.html) and [room/styles.css](room/styles.css) |
+| Projects and links | [room/catalog.js](room/catalog.js) for the full list and [room/portfolio.js](room/portfolio.js) for the interactive objects |
+| Scene, camera and daylight | [room/apartment.js](room/apartment.js) and [room/sun.js](room/sun.js) |
+| Music and sound | [room/radio.js](room/radio.js) and [recording credits](public/room/music/credits.md) |
+| Résumé | [Markdown version](public/resume.md) and [public PDF link](room/resume.js) |
+
+## Build and deployment
+
+`pnpm build` writes the static site to `dist/`. It [generates `llms.txt`](scripts/llms.mjs) from the project list and Markdown résumé, and [renders CV previews](scripts/preview.mjs) from the public PDF. If the PDF is unavailable, visitors can still open the original links.
+
+[GitHub Actions](.github/workflows/deploy.yml) builds pull requests. Only pushes to `main` deploy the result to o2switch.
