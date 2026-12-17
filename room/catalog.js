@@ -225,9 +225,7 @@ export const catalog = [
     id: '',
     links: [
       ['portfolio', 'https://eliebrosset.com/'],
-      ['astro', 'https://github.com/Youplala/brosset.li'],
-      ['react', 'https://github.com/Youplala/portfoliov2'],
-      ['next.js', 'https://github.com/Youplala/portfolio'],
+      ['three.js', 'https://github.com/Youplala/portfolio'],
       ['gitprofile', 'https://github.com/Youplala/youplala.github.io'],
     ],
   },

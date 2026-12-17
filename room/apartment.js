@@ -124,7 +124,8 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     dark = '#211c28',
     wood = '#c58551',
     paper = '#e9e2d4';
-  const floorMap = texture(1536, 1200, (g, w, h) => {
+  const floorMap = texture(1536, 1200, (g) => {
+    const h = g.canvas.height;
     for (let i = 0; i < 32; i++) {
       let x = i * 48;
       g.fillStyle = 'hsl(' + (26 + rnd() * 5) + ' 52% ' + (54 + rnd() * 12) + '%)';
@@ -139,7 +140,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     }
   });
   box(fixed, '#8e5632', 0, -0.116, 0, 6.85, 0.21, 5.48, 0.06);
-  const floor = box(fixed, new T.MeshStandardMaterial({ map: floorMap }), 0, -0.025, 0, 6.8, 0.05, 5.43);
+  box(fixed, new T.MeshStandardMaterial({ map: floorMap }), 0, -0.025, 0, 6.8, 0.05, 5.43);
   const plaster = '#efdec9';
   box(fixed, plaster, -3.36, 1.58, 0, 0.115, 3.16, 5.48, 0.017);
   for (const [x, y, w, h] of [
@@ -454,7 +455,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
   box(desk, dark, 0, 1.234, -0.158, 0.957, 0.593, 0.073, 0.028);
   const monitor = basic('#233566');
   box(desk, monitor, 0, 1.24, -0.115, 0.91, 0.539, 0.011);
-  const shelf = box(desk, white, 0.28, 1.653, -0.198, 1.05, 0.06, 0.36);
+  box(desk, white, 0.28, 1.653, -0.198, 1.05, 0.06, 0.36);
   box(desk, '#252231', 0.28, 1.897, -0.201, 0.96, 0.433, 0.34, 0.033);
   const led = basic('#ff9325');
   for (const x of [0.02, 0.316]) torus(desk, led, x, 1.909, -0.021, x < 0.1 ? 0.127 : 0.069, 0.016);
@@ -967,7 +968,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
       leg.visible = dozing < 0.71;
       leg.rotation.x = d * 0.598 * dogWalk * sin(stepAngle);
     }
-    return { sleep, work, pet, walk, eat };
+    return { sleep, work, pet, eat };
   }
   function tint(mat, a, b, k) {
     mat.color.set(a).lerp(new T.Color(b), k);
@@ -1144,8 +1145,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     }),
   ];
   let treatAt = -100,
-    handMode = '',
-    paperPhase = 0;
+    handMode = '';
   const snack = group(sc),
     pawHand = group(sc);
   cyl(snack, '#db8733', 0, 0, 0, 0.022, 0.117).rotation.z = PI / 2;
@@ -1182,8 +1182,8 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     geo(pivot, strip, sheetMaterial, 0, (i - 1) * 0.073, 0);
     folds.push(pivot);
   }
-  const pocket = box(torso, '#285d57', 0.108, 0.198, 0.151, 0.133, 0.125, 0.033, 0.01);
-  const pocketRim = box(torso, '#548c7d', 0.111, 0.256, 0.17, 0.14, 0.015, 0.013, 0.003);
+  box(torso, '#285d57', 0.108, 0.198, 0.151, 0.133, 0.125, 0.033, 0.01);
+  box(torso, '#548c7d', 0.111, 0.256, 0.17, 0.14, 0.015, 0.013, 0.003);
   const zTexture = texture(92, 92, (g) => {
     g.fillStyle = 'white';
     g.font = '600 74px Georgia';
@@ -1231,7 +1231,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     handMode = 'food';
     actionAt = -100;
   }
-  function holdPaper(state, age, q) {
+  function holdPaper(state, q) {
     const isBed = state.sleep > 0.54;
     if (isBed) {
       shots.cv = [0.48, 0.735, 0.226, -0.847, 1.024, 2.64, 0.02];
@@ -1417,7 +1417,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     wardrobeLight.intensity = 0.32 * closetOpen;
     projectLight.intensity = local * (active === 'dog' ? 0.67 : 0.98);
     if (active && shots[active]) {
-      const [x, y, z, a, e] = shots[active];
+      const [x, y, z, a] = shots[active];
       projectLight.position.set(x + sin(a) * 0.844, y + 0.48, z + cos(a) * 0.844);
     }
     if (active === 'pc') monitor.color.lerp(new T.Color('#ffffff'), local);
@@ -1473,7 +1473,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     const age = paused ? 3 : (performance.now() - stamp) / 1000,
       phase = travel(age);
     interactDog(t, age, phase, state);
-    holdPaper(state, age, phase);
+    holdPaper(state, phase);
     const ease = paused ? 1 : 1 - Math.exp(-dt * 10);
     closetOpen += ((doors.open ? smooth((age - 0.34) / 0.75) : 0) - closetOpen) * ease;
     doors[0].rotation.y = -1.32 * closetOpen;
@@ -1492,7 +1492,7 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     shots.dog[4] = 0.708 - 0.27 * smooth((dog.position.z - 1.6) / 0.4);
     shots.dog[6] = 13.23;
     const cfg = track(phase, age);
-    cinema.tick(cfg, state, focus);
+    cinema.tick(cfg, focus);
     prevCam = cfg;
     const [cx, cy, cz, a, e, dist, clip] = cfg;
     center.set(cx, cy, cz);
@@ -1994,7 +1994,6 @@ export function createHome(stage, openProject, { motion, main, webDesk, details,
     action: act,
     treat: giveTreat,
     vote,
-    sunHours: sunRow,
     scaleArt() {
       frameIndex = (frameIndex + 1) % 3;
     },

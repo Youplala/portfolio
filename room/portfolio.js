@@ -677,7 +677,7 @@ function postcard(save) {
   const ctx = souvenir.getContext('2d'),
     stamp = 'paris · ' + q('.time output').textContent;
   const clock = Math.floor(+slider.value),
-    [rise, set] = home.sunHours();
+    [rise, set] = sunRow();
   ctx.fillStyle = '#fffcf1';
   ctx.fillRect(0, 0, 1100, 932);
   const height = scenery.height / 2;
@@ -920,7 +920,7 @@ function initParisClock() {
     '<circle cx="12" cy="12" r="5.6"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
   const moon = '<path d="M20.9 15.4A9.8 9.8 0 0 1 8.6 3.1a9.9 9.9 0 1 0 12.3 12.3Z"/>';
   renderParisClock = (m) => {
-    const [r, s] = home.sunHours();
+    const [r, s] = sunRow();
     if (r !== dawn || s !== dusk) setup(r, s);
     const day = m >= r && m < s;
     rail.style.setProperty('--pos', (m / 1439) * 100 + '%');

@@ -222,7 +222,7 @@ export function makeCinema({
     clearLine();
     name = next;
     if (next === 'application') {
-      pawPage ??= texture(440, 622, (g, w, h) => {
+      pawPage ??= texture(440, 622, (g, w) => {
         g.drawImage(originalPage.image, 0, 0);
         g.fillStyle = '#fffcf2';
         g.fillRect(0, 0, w, 124);
@@ -655,7 +655,7 @@ export function makeCinema({
       if (cue(5.35)) speak('elie', 'neighbors.', 'text', 1.64);
     } else if (cue(3.21)) speak('dog', 'woof woof!', 'loud', 1.3);
   }
-  function tick(cfg, state, focus) {
+  function tick(cfg, focus) {
     flash.visible = false;
     impact = -1;
     tongue.visible = lip.visible = false;
