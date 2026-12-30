@@ -35,4 +35,5 @@ The site uses plain JavaScript, Three.js and Vite.
 
 `pnpm build` writes the static site to `dist/`. It [generates `llms.txt`](scripts/llms.mjs) from the project list and Markdown résumé, and [renders CV previews](scripts/preview.mjs) from the public PDF. If the PDF is unavailable, visitors can still open the original links.
 
-[GitHub Actions](.github/workflows/deploy.yml) builds pull requests. Only pushes to `main` deploy the result to o2switch.
+[GitHub Actions](.github/workflows/deploy.yml) checks the build on pull requests and pushes to `main`. Production deployments are handled by the Cloudflare Pages Git integration (`elie-brosset-portfolio`) from `main`; the build uses Node.js 22, pnpm 10.34.10, `pnpm build`, and the `dist/` output directory.
+
