@@ -1,4 +1,4 @@
-name: Build and deploy portfolio
+name: Build portfolio
 
 on:
   pull_request:
@@ -25,13 +25,3 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-
-      - name: Deploy to o2switch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: ftp.brel6985.odns.fr
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASS }}
-          local-dir: ./dist/
-          server-dir: ./
